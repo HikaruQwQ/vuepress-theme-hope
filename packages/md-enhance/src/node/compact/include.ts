@@ -212,7 +212,7 @@ export const resolveInclude = (
 export const createIncludeCoreRule =
   (options: Required<Omit<MarkdownItIncludeOptions, "useComment">>): RuleCore =>
   (state): void => {
-    const env = <IncludeEnv & MarkdownEnv>state.env;
+    const env = state.env as IncludeEnv & MarkdownEnv;
     const includedFiles = (env.includedFiles ||= []);
     const currentPath = options.currentPath(env);
 
@@ -228,19 +228,20 @@ export const legacyInclude: PluginWithOptions<MarkdownItIncludeOptions> = (
   md,
   options,
 ): void => {
+  if (!options || typeof options.currentPath !== "function") {
+    logger.error('[include]: "currentPath" is required');
+
+    return;
+  }
+
   const {
     currentPath,
     resolvePath = (path: string): string => path,
     deep = false,
     resolveLinkPath = true,
     resolveImagePath = true,
-  } = options || {};
+  } = options;
 
-  if (typeof currentPath !== "function") {
-    logger.error('[include]: "currentPath" is required');
-
-    return;
-  }
   // Add md_import core rule
   md.core.ruler.after(
     "normalize",

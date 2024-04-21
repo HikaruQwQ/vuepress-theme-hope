@@ -16,7 +16,7 @@ const ProjectLink: FunctionalComponent<
   Record<never, never>,
   { default: () => string }
 > = (props, { slots }) => {
-  const path = ensureLeadingSlash(props.path || "/");
+  const path = ensureLeadingSlash(props.path ?? "/");
   const base =
     props.name === "hope" ? "" : `/${props.name.replace(/\d+$/, "")}`;
 
@@ -25,7 +25,7 @@ const ProjectLink: FunctionalComponent<
     {
       href: `https://${
         IS_NETLIFY
-          ? `${props.type || "plugin"}-${props.name}.vuejs.press${path}`
+          ? `${props.type ?? "plugin"}-${props.name}.vuejs.press${path}`
           : `vuepress-theme-hope.${
               IS_GITEE ? "gitee" : "github"
             }.io/v2${base}${path}`

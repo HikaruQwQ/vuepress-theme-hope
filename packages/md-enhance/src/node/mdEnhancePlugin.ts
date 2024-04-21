@@ -98,8 +98,7 @@ export const mdEnhancePlugin =
       gfm = false,
       pkgs: string[] = [],
     ): boolean => {
-      const enabled =
-        key in options ? Boolean(options[key]) : (gfm && options.gfm) || false;
+      const enabled = Boolean(options?.[key] ?? (gfm && options.gfm) ?? false);
       const pkgInstalled = pkgs.every((pkg) =>
         isInstalled(pkg, Boolean(options[key])),
       );
@@ -195,7 +194,7 @@ export const mdEnhancePlugin =
       name: PLUGIN_NAME,
 
       define: (): Record<string, unknown> => ({
-        MARKDOWN_ENHANCE_DELAY: options.delay || 800,
+        MARKDOWN_ENHANCE_DELAY: options.delay ?? 800,
         CODE_DEMO_OPTIONS: {
           ...CODE_DEMO_DEFAULT_SETTING,
           ...(isPlainObject(options.demo) ? options.demo : {}),
@@ -328,7 +327,7 @@ export const mdEnhancePlugin =
         if (options.sub) md.use(sub);
 
         // TODO: Remove this in v2 stable
-        // @ts-expect-error
+        // @ts-expect-error: card does not exist
         if (options.card && legacy) md.use(legacyCard);
 
         // Additional functions
@@ -408,11 +407,11 @@ export const mdEnhancePlugin =
 
           presets.forEach((preset) => {
             if (preset === "ts")
-              md.use(playground, getTSPlaygroundPreset(config.ts || {}));
+              md.use(playground, getTSPlaygroundPreset(config.ts ?? {}));
             else if (preset === "vue")
-              md.use(playground, getVuePlaygroundPreset(config.vue || {}));
+              md.use(playground, getVuePlaygroundPreset(config.vue ?? {}));
             else if (preset === "unocss")
-              md.use(playground, getUnoPlaygroundPreset(config.unocss || {}));
+              md.use(playground, getUnoPlaygroundPreset(config.unocss ?? {}));
             else if (isPlainObject(preset)) md.use(playground, preset);
           });
         }
@@ -425,13 +424,13 @@ export const mdEnhancePlugin =
         const { markdownEnv, frontmatter, filePathRelative } = page;
 
         if (options.include) {
-          const { includedFiles = [] } = <IncludeEnv>markdownEnv;
+          const { includedFiles = [] } = markdownEnv as IncludeEnv;
 
           // mark included files as page deps
           page.deps.push(...includedFiles);
 
           // add included files as git deps
-          ((<string[]>frontmatter["gitInclude"]) ??= []).push(
+          ((frontmatter["gitInclude"] as string[]) ??= []).push(
             ...includedFiles.map((file) =>
               path.relative(
                 path.resolve(source, filePathRelative, ".."),

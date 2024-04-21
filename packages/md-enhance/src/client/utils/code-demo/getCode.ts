@@ -11,6 +11,8 @@ declare global {
   }
 }
 
+const AVAILABLE_LANGUAGES = ["html", "js", "css"] as const;
+
 export const getCode = (code: Record<string, string>): CodeType => {
   const languages = keys(code);
   const result: CodeType = {
@@ -20,7 +22,7 @@ export const getCode = (code: Record<string, string>): CodeType => {
     isLegal: false,
   };
 
-  (["html", "js", "css"] as const).forEach((type) => {
+  AVAILABLE_LANGUAGES.forEach((type) => {
     const match = languages.filter((language) =>
       preProcessorConfig[type].types.includes(language),
     );
@@ -30,7 +32,7 @@ export const getCode = (code: Record<string, string>): CodeType => {
 
       result[type] = [
         code[language].replace(/^\n|\n$/g, ""),
-        preProcessorConfig[type].map[language] || language,
+        preProcessorConfig[type].map[language] ?? language,
       ];
     }
   });
@@ -79,11 +81,11 @@ export const getNormalCode = (
   config: Partial<CodeDemoOptions>,
 ): Code => {
   const codeConfig = getConfig(config);
-  const js = code.js[0] || "";
+  const js = code.js[0] ?? "";
 
   return {
     ...codeConfig,
-    html: handleHTML(code.html[0] || ""),
+    html: handleHTML(code.html[0] ?? ""),
     js,
     css: code.css[0] || "",
     isLegal: code.isLegal,
@@ -105,11 +107,11 @@ export const getVueCode = (
 ): Code => {
   const codeConfig = getConfig(config);
 
-  const vueTemplate = code.html[0] || "";
+  const vueTemplate = code.html[0] ?? "";
   const htmlBlock = VUE_TEMPLATE_REG.exec(vueTemplate);
   const jsBlock = VUE_SCRIPT_REG.exec(vueTemplate);
   const cssBlock = VUE_STYLE_REG.exec(vueTemplate);
-  const html = htmlBlock ? htmlBlock[1].replace(/^\n|\n$/g, "") : "";
+  const html = htmlBlock?.[1].replace(/^\n|\n$/g, "") ?? "";
   const [js = "", jsLang = ""] = jsBlock
     ? [jsBlock[4].replace(/^\n|\n$/g, ""), jsBlock[3]]
     : [];
@@ -146,26 +148,26 @@ export const getReactCode = (
   config: Partial<CodeDemoOptions>,
 ): Code => {
   const codeConfig = getConfig(config);
+  const js = code.js[0] ?? "";
 
   return {
     ...codeConfig,
     html: getHtmlTemplate(""),
-    js: getReactTemplate(code.js[0] || ""),
+    js: getReactTemplate(js),
     css:
-      code.css[0] ||
-      (code.js[0]
-        ? code.js[0]
-            .replace(/App\.__style__(?:\s*)=(?:\s*)`([\s\S]*)?`/, "$1")
-            .trim()
-        : ""),
+      code.css[0] ??
+      code.js[0]
+        ?.replace(/App\.__style__(?:\s*)=(?:\s*)`([\s\S]*)?`/, "$1")
+        .trim() ??
+      "",
     isLegal: code.isLegal,
     jsLib: [codeConfig.react, codeConfig.reactDOM, ...codeConfig.jsLib],
     jsx: true,
     getScript: (): string => {
       const scriptStr =
-        window.Babel?.transform(code.js[0] || "", {
+        window.Babel?.transform(js, {
           presets: ["es2015", "react"],
-        })?.code || "";
+        })?.code ?? "";
 
       return `window.ReactDOM.createRoot(document.firstElementChild).render(window.React.createElement(${wrapper(
         scriptStr,

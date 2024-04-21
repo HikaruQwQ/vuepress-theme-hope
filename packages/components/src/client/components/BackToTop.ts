@@ -61,7 +61,7 @@ export default defineComponent({
     );
 
     onMounted(() => {
-      body.value = <HTMLBodyElement>document.body;
+      body.value = document.body as HTMLBodyElement;
     });
 
     return (): VNode =>

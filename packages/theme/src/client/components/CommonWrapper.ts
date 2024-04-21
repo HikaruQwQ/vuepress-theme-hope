@@ -113,9 +113,9 @@ export default defineComponent({
         return false;
 
       return Boolean(
-        page.value.title ||
-          themeLocale.value.logo ||
-          themeLocale.value.repo ||
+        page.value.title ??
+          themeLocale.value.logo ??
+          themeLocale.value.repo ??
           themeLocale.value.navbar,
       );
     });
@@ -202,7 +202,7 @@ export default defineComponent({
     return (): VNode =>
       h(
         hasGlobalComponent("GlobalEncrypt")
-          ? <ComponentOptions>resolveComponent("GlobalEncrypt")
+          ? (resolveComponent("GlobalEncrypt") as ComponentOptions)
           : RenderDefault,
         () =>
           h(
@@ -215,7 +215,9 @@ export default defineComponent({
                   "no-navbar": !enableNavbar.value,
                   "no-sidebar":
                     !enableSidebar.value &&
-                    !(slots.sidebar || slots.sidebarTop || slots.sidebarBottom),
+                    !slots.sidebar &&
+                    !slots.sidebarTop &&
+                    !slots.sidebarBottom,
                   "has-toc": enableToc.value,
                   "hide-navbar": hideNavbar.value,
                   "sidebar-collapsed":
@@ -225,7 +227,7 @@ export default defineComponent({
                   "sidebar-open": isMobile.value && isMobileSidebarOpen.value,
                 },
                 props.containerClass,
-                frontmatter.value.containerClass || "",
+                frontmatter.value.containerClass ?? "",
               ],
               onTouchStart,
               onTouchEnd,

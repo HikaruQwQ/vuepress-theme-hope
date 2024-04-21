@@ -36,7 +36,7 @@ const getPlugin =
             ? md.utils
                 .unescapeAll(info)
                 .trim()
-                .match(/^([^ :[{]+)/)?.[1] || "text"
+                .match(/^([^ :[{]+)/)?.[1] ?? "text"
             : "";
 
           if (type === `container_${name}_close`) break;
@@ -81,7 +81,8 @@ export const mdDemo: PluginSimple = (md) => {
         .split("\n")
         .filter(
           (item) =>
-            item[0] !== "@" || !item.match(/^@include-p(?:ush\(.*\)|op)$/),
+            !item.startsWith("@") ||
+            !item.match(/^@include-p(?:ush\(.*\)|op)$/),
         )
         .join("\n");
 
