@@ -22,7 +22,7 @@
     "@vuepress/plugin-docsearch": "2.0.0-rc.26",
     "chart.js": "4.4.2",
     "echarts": "5.5.0",
-    "katex": "0.16.10",
+    "katex": "0.16.21",
     "kotlin-playground": "1.30.0",
     "markmap-lib": "0.17.0",
     "markmap-toolbar": "0.17.0",

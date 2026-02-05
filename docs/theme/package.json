@@ -30,7 +30,7 @@
     "artplayer": "5.1.1",
     "docs-shared": "workspace:*",
     "flowchart.ts": "3.0.0",
-    "katex": "0.16.10",
+    "katex": "0.16.21",
     "kotlin-playground": "1.30.0",
     "markmap-lib": "0.17.0",
     "markmap-toolbar": "0.17.0",
